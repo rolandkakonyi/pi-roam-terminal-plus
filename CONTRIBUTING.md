@@ -12,7 +12,7 @@ npm test
 npm run check
 ```
 
-`npm test` runs the fast URL tests. `npm run check` type-checks the plugin and runs Pi Roam's plugin validator. Neither command needs a running server or credentials. There's no separate build or lint step.
+`npm test` checks link parsing, link destinations, forwarding, draft formatting and command safeguards. `npm run check` type-checks the plugin and runs Pi Roam's plugin validator. Neither command needs a running server or credentials. There's no separate build or lint step.
 
 For pointer or rendering changes, try the [README example](README.md#install) with your checkout loaded in a disposable Pi Roam instance. Check a narrow pane and a URL split by color changes. Confirm that modifier-click opens a single tab, regular selection still copies text and dragging doesn't open a link. Also test in the native Pi Roam Mac app: ⌘-click `https://example.org/` and confirm it opens once in the default browser while the app stays on the terminal. A browser-only test won't catch differences in how the Mac app handles new windows. Say which browsers and platforms you tested.
 

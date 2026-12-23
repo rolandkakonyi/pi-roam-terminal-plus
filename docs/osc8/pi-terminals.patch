@@ -1,0 +1,169 @@
+--- a/apps/roam/plugins/terminals/ghostty.ts
++++ b/apps/roam/plugins/terminals/ghostty.ts
+@@ -92,6 +92,8 @@
+ }
+ 
+ export interface Frame {
++	/** Untrusted OSC 8 URI at a viewport cell, only while this grid is current. */
++	hyperlink?: (x: number, y: number) => string | undefined;
+ 	/** none: nothing changed; partial: only `rows` changed; full: `rows` holds every row. */
+ 	dirty: "none" | "partial" | "full";
+ 	cols: number;
+@@ -407,12 +409,11 @@
+ }
+ 
+ /** Scratch space each terminal keeps for small results. */
+-const SCRATCH = 1024;
++const SCRATCH = 4096;
+ 
+ /**
+  * Where in the scratch space a frame's cell request lives (`#cellReader`): two keys, two value pointers, the styling's
+- * bool and the grapheme buffer (32 bytes) in the last 64, which nothing else writes (a palette, the largest, takes the
+- * first 768).
++ * bool and the grapheme buffer (32 bytes) in the last 64, which nothing else writes (the URI lookup ends just before it).
+  */
+ const CELL_REQUEST = SCRATCH - 64;
+ 
+@@ -440,6 +441,7 @@
+ 	#mouseEncoder = 0;
+ 	#mouseEvent = 0;
+ 	#freed = false;
++	#gridVersion = 0;
+ 	cols: number;
+ 	rows: number;
+ 
+@@ -473,6 +475,7 @@
+ 	/** Process output of the program. */
+ 	write(bytes: Uint8Array): void {
+ 		if (!bytes.length) return;
++		this.#gridVersion++;
+ 		const pointer = this.#ghostty.alloc(bytes.length);
+ 		try {
+ 			this.#ghostty.bytes(pointer, bytes.length).set(bytes);
+@@ -483,6 +486,7 @@
+ 	}
+ 
+ 	resize(cols: number, rows: number, cellWidth = 8, cellHeight = 16): void {
++		this.#gridVersion++;
+ 		this.cols = cols;
+ 		this.rows = rows;
+ 		this.#ghostty.call(
+@@ -643,6 +647,7 @@
+ 
+ 	/** Scroll the viewport by `delta` rows (up is negative), or to the bottom. */
+ 	scroll(delta: number | "bottom"): void {
++		this.#gridVersion++;
+ 		const type = "GhosttyTerminalScrollViewport";
+ 		const view = this.#ghostty.view();
+ 		this.#ghostty.bytes(this.#scratch, this.#ghostty.size(type)).fill(0);
+@@ -761,7 +766,10 @@
+ 			}
+ 			ghostty.call("ghostty_render_state_clean", state);
+ 		}
++		// A selection can hold the drawn rows while the terminal continues receiving bytes.
++		const version = this.#gridVersion;
+ 		return {
++			hyperlink: (x, y) => (!this.#freed && version === this.#gridVersion ? this.#hyperlink(x, y) : undefined),
+ 			dirty,
+ 			cols: this.cols,
+ 			rows: this.rows,
+@@ -772,6 +780,25 @@
+ 		};
+ 	}
+ 
++	/** Read on demand, not once per cell on every redraw. Never keep a grid ref over a terminal mutation. */
++	#hyperlink(x: number, y: number): string | undefined {
++		const g = this.#ghostty;
++		const point = this.#scratch;
++		const coordinate = point + g.field("GhosttyPoint", "value");
++		const ref = point + g.size("GhosttyPoint");
++		const length = ref + g.size("GhosttyGridRef");
++		const buffer = length + 4;
++		const view = g.view();
++		view.setUint32(point + g.field("GhosttyPoint", "tag"), 1, true); // GHOSTTY_POINT_TAG_VIEWPORT
++		view.setUint16(coordinate + g.field("GhosttyPointCoordinate", "x"), x, true);
++		view.setUint32(coordinate + g.field("GhosttyPointCoordinate", "y"), y, true);
++		if (g.call("ghostty_terminal_grid_ref", this.handle, point, ref) !== SUCCESS) return;
++		const capacity = point + CELL_REQUEST - buffer;
++		if (g.call("ghostty_grid_ref_hyperlink_uri", ref, buffer, capacity, length) !== SUCCESS) return;
++		const bytes = g.view().getUint32(length, true);
++		if (bytes) return utf8.decode(g.bytes(buffer, bytes));
++	}
++
+ 	/**
+ 	 * What reading a frame's cells needs: the calls, looked up once, and the request that reads a cell's styling and text
+ 	 * in one call (`ghostty_render_state_row_cells_get_multi`), written into the scratch space. A frame reads thousands
+--- a/apps/roam/plugins/terminals/screen.ts
++++ b/apps/roam/plugins/terminals/screen.ts
+@@ -31,11 +31,13 @@
+ 	/** The cells each row shows, by row, at `#drawnWidth` pixels a cell (boxes beyond ASCII take that width). */
+ 	#drawn: (readonly Cell[])[] = [];
+ 	#drawnWidth = 0;
++	#hyperlink: Frame["hyperlink"];
+ 
+ 	constructor(content: HTMLElement) {
+ 		this.#content = content;
+ 		this.#rows = document.createElement("div");
+ 		this.#rows.className = styles.rows;
++		this.#rows.addEventListener("pi-terminal-hyperlink", (event) => this.#queryHyperlink(event));
+ 		this.#cursor = document.createElement("div");
+ 		this.#cursor.className = styles.cursor;
+ 		this.#cursor.hidden = true;
+@@ -115,12 +117,14 @@
+ 			// Copying joins a soft-wrapped row with the next (`selection-hold.ts`).
+ 			row.toggleAttribute("data-wrapped", wrapped);
+ 		}
++		this.#hyperlink = frame.hyperlink;
+ 		this.#drawCursor(frame, onCursor);
+ 		this.#drawScrollbar(vt);
+ 	}
+ 
+ 	/** Empties the screen (no terminal shown). */
+ 	clear(): void {
++		this.#hyperlink = undefined;
+ 		this.#rows.replaceChildren();
+ 		this.#drawn = [];
+ 		this.#cursor.hidden = true;
+@@ -150,6 +154,42 @@
+ 		return false;
+ 	}
+ 
++	/** A span asks synchronously by UTF-16 offset. Return the contiguous label in this row's text, end exclusive. */
++	#queryHyperlink(event: Event): void {
++		if (!(event instanceof CustomEvent) || !(event.target instanceof HTMLSpanElement) || !this.#hyperlink) return;
++		const target = event.target;
++		const row = target.parentElement;
++		if (row?.parentElement !== this.#rows) return;
++		const offset = event.detail?.offset;
++		if (!Number.isInteger(offset) || offset < 0 || offset >= target.textContent.length) return;
++		const y = Array.prototype.indexOf.call(this.#rows.children, row);
++		// One entry per drawn glyph: a boxed grapheme can occupy two columns or multiple UTF-16 units.
++		const columns: number[] = [];
++		const starts: number[] = [];
++		let column = 0;
++		let start = 0;
++		let hit = -1;
++		for (const span of row.children) {
++			const width = (span as HTMLElement).style.width;
++			const length = span.textContent.length;
++			if (span === target) hit = columns.length + (width ? 0 : offset);
++			for (let i = 0; i < (width ? 1 : length); i++) {
++				columns.push(column + i);
++				starts.push(start + i);
++			}
++			column += width ? Math.round(Number.parseFloat(width) / this.#drawnWidth) : length;
++			start += length;
++		}
++		starts.push(start);
++		const uri = this.#hyperlink(columns[hit]!, y);
++		if (!uri) return;
++		let left = hit;
++		let right = hit + 1;
++		while (left > 0 && this.#hyperlink(columns[left - 1]!, y) === uri) left--;
++		while (right < columns.length && this.#hyperlink(columns[right]!, y) === uri) right++;
++		event.detail.link = { uri, start: starts[left], end: starts[right] };
++	}
++
+ 	#drawCursor(frame: Frame, onCursor: (left: number, top: number) => void): void {
+ 		const cursor = frame.cursor;
+ 		this.#cursor.hidden = cursor === undefined;

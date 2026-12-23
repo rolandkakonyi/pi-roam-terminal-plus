@@ -2,7 +2,7 @@
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "rolandkakonyi.terminalplus",
 	"title": "Terminal Plus",
-	"version": "0.1.1",
-	"description": "Open visible HTTP(S) URLs in the Terminals pane with Command-click or Ctrl-click.",
-	"requires": ["pi.terminals"]
+	"version": "0.2.0",
+	"description": "Open links, files and GitHub references, share terminal output with Pi, and review commands before pasting.",
+	"requires": ["pi.terminals", "pi.files", "pi.transcript"]
 }
