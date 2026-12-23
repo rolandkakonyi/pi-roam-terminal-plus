@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "rolandkakonyi.terminalplus",
+	"title": "Terminal Plus",
+	"version": "0.1.0",
+	"description": "Open visible HTTP(S) URLs in the Terminals pane with Command-click or Ctrl-click.",
+	"requires": ["pi.terminals"]
+}

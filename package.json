@@ -1,0 +1,24 @@
+{
+	"name": "@rolandkakonyi/pi-roam-terminal-plus",
+	"version": "0.1.0",
+	"private": true,
+	"license": "MIT",
+	"description": "Open HTTP and HTTPS links in Pi Roam terminals with Command-click or Ctrl-click.",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/rolandkakonyi/pi-roam-terminal-plus.git"
+	},
+	"type": "module",
+	"keywords": ["pi-roam", "pi-roam-plugin", "terminal", "hyperlinks"],
+	"engines": { "node": ">=26.15.1" },
+	"scripts": {
+		"test": "node --test test/*.test.ts",
+		"check": "tsc -p . && pi-roam plugin check ."
+	},
+	"peerDependencies": { "@earendil-works/pi-roam": "^1.10.0" },
+	"devDependencies": {
+		"@earendil-works/pi-roam": "1.11.0",
+		"@types/node": "22.19.19",
+		"typescript": "7.1.2"
+	}
+}
