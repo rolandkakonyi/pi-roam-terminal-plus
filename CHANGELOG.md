@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.1]
 
 - Fix ⌘-click on terminal URLs in Pi Roam for Mac so links open in the default browser.
 
