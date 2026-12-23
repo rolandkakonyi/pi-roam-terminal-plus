@@ -1,7 +1,10 @@
 {
-	"name": "@rolandkakonyi/pi-roam-terminal-plus",
+	"name": "pi-roam-terminal-plus",
 	"version": "0.1.0",
-	"private": true,
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
 	"license": "MIT",
 	"description": "Open HTTP and HTTPS links in Pi Roam terminals with Command-click or Ctrl-click.",
 	"repository": {

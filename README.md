@@ -2,15 +2,17 @@
 
 Open URLs directly from the [Pi Roam](https://pi.dev/) Terminals pane. Hold **⌘ on macOS** or **Ctrl on Linux and Windows**, move the pointer over a URL and click to open it in a new browser tab. Ordinary clicks still go to the terminal.
 
-![Ctrl-clicking the local development URL in Pi Roam opens the Studio preview in a new browser tab.](assets/terminal-plus.gif)
+![Ctrl-clicking the local development URL in Pi Roam opens the Studio preview in a new browser tab.](https://raw.githubusercontent.com/rolandkakonyi/pi-roam-terminal-plus/main/assets/terminal-plus.gif)
 
 ## Install
 
-Requires Pi Roam 1.10 or later in the 1.x series with **Terminals** enabled. In **Plugins → Add plugin**, enter `git:github.com/rolandkakonyi/pi-roam-terminal-plus`, or run:
+Requires Pi Roam 1.10 or later in the 1.x series with **Terminals** enabled. In **Plugins → Add plugin**, enter `npm:pi-roam-terminal-plus`, or run:
 
 ```sh
-pi-roam plugin install git:github.com/rolandkakonyi/pi-roam-terminal-plus
+pi-roam plugin install npm:pi-roam-terminal-plus
 ```
+
+To install from GitHub instead, use `git:github.com/rolandkakonyi/pi-roam-terminal-plus` as the source. Use only one source at a time.
 
 To try it, print a link in a terminal:
 
@@ -28,4 +30,4 @@ Hold **⌘** (macOS) or **Ctrl** (Linux and Windows) over the URL. The link is u
 
 Detection happens in the browser, without sending terminal text to a service. Only open links you trust. The plugin relies on the terminal's rendered HTML, which can change between Pi Roam versions.
 
-[Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Contributing](https://github.com/rolandkakonyi/pi-roam-terminal-plus/blob/main/CONTRIBUTING.md) · [MIT license](https://github.com/rolandkakonyi/pi-roam-terminal-plus/blob/main/LICENSE)
