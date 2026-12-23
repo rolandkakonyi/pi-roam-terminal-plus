@@ -1,6 +1,6 @@
 # Terminal Plus
 
-Open URLs directly from the [Pi Roam](https://pi.dev/) Terminals pane. Hold **⌘ on macOS** or **Ctrl on Linux and Windows**, move the pointer over a URL and click to open it in a new browser tab. Ordinary clicks still go to the terminal.
+Open URLs directly from the [Pi Roam](https://pi.dev/) Terminals pane. Hold **⌘ on macOS** or **Ctrl on Linux and Windows**, move the pointer over a URL and click to open it in a new tab. Pi Roam for Mac opens the link in your default browser. Ordinary clicks still go to the terminal.
 
 ![Ctrl-clicking the local development URL in Pi Roam opens the Studio preview in a new browser tab.](https://raw.githubusercontent.com/rolandkakonyi/pi-roam-terminal-plus/main/assets/terminal-plus.gif)
 
