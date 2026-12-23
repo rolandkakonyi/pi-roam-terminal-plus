@@ -155,7 +155,12 @@ export function listen() {
 			if (!start || !e.isTrusted || e.button !== 0 || !e.detail) return;
 			consume(e);
 			if (!start.dragged && modified(e) && hit(e)?.url === start.url) {
-				window.open(start.url, "_blank", "noopener,noreferrer");
+				// Pi Roam for Mac forwards link activations to the browser, not window.open() requests.
+				const anchor = document.createElement("a");
+				anchor.href = start.url;
+				anchor.target = "_blank";
+				anchor.rel = "noopener noreferrer";
+				anchor.click();
 			}
 		},
 		capture,
