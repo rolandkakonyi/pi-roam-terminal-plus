@@ -1,0 +1,61 @@
+.terminal-plus-send,
+.terminal-plus-review,
+.terminal-plus-review button {
+	background: var(--semantic-color-background-canvas, Canvas);
+	color: var(--semantic-color-text-primary, CanvasText);
+	border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-radius: 8px;
+	font: var(--semantic-typography-ui-secondary, 14px / 1.5 system-ui);
+	padding: 6px 12px;
+}
+
+.terminal-plus-send,
+.terminal-plus-review button {
+	cursor: pointer;
+}
+
+.terminal-plus-send:hover,
+.terminal-plus-review button:hover {
+	border-color: currentColor;
+}
+
+.terminal-plus-send {
+	position: fixed;
+	z-index: 1000;
+	box-shadow: 0 2px 12px #0003;
+}
+
+.terminal-plus-review {
+	margin: auto;
+	inline-size: min(30rem, 90vw);
+	padding: 20px;
+	overflow-wrap: anywhere;
+}
+
+.terminal-plus-review::backdrop {
+	background: #0006;
+}
+
+.terminal-plus-review pre {
+	white-space: break-spaces;
+	font: var(--semantic-typography-code-secondary, 14px / 1.5 monospace);
+	font-variant-ligatures: none;
+	direction: ltr;
+	user-select: text;
+	padding: 10px;
+	background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.terminal-plus-review p,
+.terminal-plus-review pre {
+	margin-block: 12px;
+}
+
+.terminal-plus-review button + button {
+	margin-inline-start: 8px;
+}
+
+.terminal-plus-review button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}

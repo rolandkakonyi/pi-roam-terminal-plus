@@ -1,12 +1,12 @@
 {
 	"name": "pi-roam-terminal-plus",
-	"version": "0.1.1",
+	"version": "0.2.0",
 	"publishConfig": {
 		"access": "public",
 		"registry": "https://registry.npmjs.org/"
 	},
 	"license": "MIT",
-	"description": "Open HTTP and HTTPS links in Pi Roam terminals with Command-click or Ctrl-click.",
+	"description": "Link navigation, terminal output in Pi drafts, and reviewed command pastes for Pi Roam.",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/rolandkakonyi/pi-roam-terminal-plus.git"
@@ -16,10 +16,9 @@
 	"type": "module",
 	"files": [
 		"plugin.json",
-		"plugin.ts",
-		"web.tsx",
-		"links.ts",
-		"links.css",
+		"*.ts",
+		"*.tsx",
+		"*.css",
 		"tsconfig.json",
 		"CHANGELOG.md",
 		"assets/terminal-plus.gif"

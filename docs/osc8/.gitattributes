@@ -1,0 +1,2 @@
+# Unified diff context prefixes a space to blank and tab-indented source lines.
+pi-terminals.patch whitespace=-blank-at-eol,-space-before-tab

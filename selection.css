@@ -1,0 +1,41 @@
+[data-terminal-plus-selection] {
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	box-sizing: border-box;
+	width: max-content;
+	max-width: calc(100vw - 16px);
+	max-height: calc(100dvh - 16px);
+	overflow: auto;
+	padding: 4px;
+	border: 1px solid var(--semantic-color-border-secondary, GrayText);
+	border-radius: 12px;
+	box-shadow: 0 4px 16px rgb(0 0 0 / 22%);
+	background: var(--semantic-color-background-canvas, Canvas);
+	color: var(--semantic-color-text-primary, CanvasText);
+	font: var(--semantic-typography-ui-secondary, 14px / 1.5 system-ui);
+	user-select: none;
+}
+
+[data-terminal-plus-selection] > button {
+	border: none;
+	border-radius: 8px;
+	padding: 6px 8px;
+	color: inherit;
+	background: transparent;
+	font: inherit;
+	cursor: pointer;
+}
+
+[data-terminal-plus-selection] > button:is(:hover, :focus-visible) {
+	background: var(--semantic-color-background-fill-selected, color-mix(in srgb, currentColor 12%, transparent));
+}
+
+@media (pointer: coarse) {
+	[data-terminal-plus-selection] > button {
+		min-height: 40px;
+	}
+}

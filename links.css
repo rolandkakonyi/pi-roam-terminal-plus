@@ -5,3 +5,75 @@
 [data-terminal-screen] ::highlight(terminal-plus-url) {
 	text-decoration: underline;
 }
+
+[data-files-text] ::highlight(terminal-plus-column) {
+	background: #ffce52;
+	color: #17191c;
+}
+
+[data-terminal-plus-preview],
+[data-terminal-plus-menu] {
+	position: fixed;
+	z-index: 2147483600;
+	box-sizing: border-box;
+	max-width: min(94vw, 44rem);
+	max-height: min(90vh, 36rem);
+	overflow: auto;
+	overflow-wrap: anywhere;
+	padding: 7px 10px;
+	border-radius: 8px;
+	border: 1px solid var(--semantic-color-border-secondary, #8888);
+	background: var(--semantic-color-background-canvas, Canvas);
+	color: var(--semantic-color-text-primary, CanvasText);
+	box-shadow: 0 5px 22px #0003;
+	font: var(--semantic-typography-ui-secondary, 14px / 1.5 system-ui);
+}
+
+[data-terminal-plus-preview] {
+	pointer-events: none;
+	max-height: 36vh;
+	font-family: ui-monospace, monospace;
+}
+
+[data-terminal-plus-menu] {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 3px;
+	width: min(94vw, 21rem);
+	padding: 6px;
+}
+
+[data-terminal-plus-menu] :is(code, label, strong, [role="alert"]) {
+	display: block;
+	padding: 6px 8px;
+	white-space: normal;
+	user-select: text;
+}
+
+[data-terminal-plus-menu] code {
+	font-size: 12px;
+	border-bottom: 1px solid var(--semantic-color-border-primary, #8888);
+}
+
+[data-terminal-plus-menu] :is(button, input, select) {
+	width: 100%;
+	text-align: left;
+	font: inherit;
+	color: inherit;
+	background: transparent;
+	border: none;
+	border-radius: 5px;
+	padding: 6px 8px;
+	box-sizing: border-box;
+	cursor: pointer;
+}
+
+[data-terminal-plus-menu] :is(input, select) {
+	border: 1px solid #8889;
+	margin-top: 6px;
+	cursor: auto;
+}
+
+[data-terminal-plus-menu] button:is(:hover, :focus-visible) {
+	background: #8883;
+}

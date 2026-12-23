@@ -1,0 +1,21 @@
+.terminal-plus-forward,
+.terminal-plus-forward > :is(label, div) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.5rem;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.terminal-plus-forward select {
+	width: 100%;
+	font: inherit;
+	padding: 0.25rem;
+}
+
+.terminal-plus-forward code {
+	max-height: 8em;
+	overflow: auto;
+	white-space: pre-wrap;
+	user-select: text;
+}
