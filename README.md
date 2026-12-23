@@ -2,6 +2,8 @@
 
 Open URLs directly from the [Pi Roam](https://pi.dev/) Terminals pane. Hold **⌘ on macOS** or **Ctrl on Linux and Windows**, move the pointer over a URL and click to open it in a new browser tab. Ordinary clicks still go to the terminal.
 
+![Ctrl-clicking the local development URL in Pi Roam opens the Studio preview in a new browser tab.](assets/terminal-plus.gif)
+
 ## Install
 
 Requires Pi Roam 1.10 or later in the 1.x series with **Terminals** enabled. In **Plugins → Add plugin**, enter `git:github.com/rolandkakonyi/pi-roam-terminal-plus`, or run:
@@ -16,7 +18,7 @@ To try it, print a link in a terminal:
 printf 'Docs: https://example.org/\n'
 ```
 
-Move the pointer over the URL while holding the modifier. The cursor changes to a hand when a link is detected. Turn off **Terminal Plus** in Plugins to restore the original behavior.
+Hold **⌘** (macOS) or **Ctrl** (Linux and Windows) over the URL. The link is underlined and the cursor changes to a hand. Release the key to remove the underline. Turn off **Terminal Plus** in Plugins to restore the original behavior.
 
 ## What counts as a link?
 

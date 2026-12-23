@@ -1,3 +1,7 @@
 [data-terminal-screen] [data-terminal-plus-url] {
 	cursor: pointer;
 }
+
+[data-terminal-screen] ::highlight(terminal-plus-url) {
+	text-decoration: underline;
+}

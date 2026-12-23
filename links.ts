@@ -1,6 +1,6 @@
 // Pi Roam 1.10: Screen draws divs containing spans, one ASCII run or one boxed glyph
 // per span. A soft wrap belongs to the row that continues, not its successor.
-export function urlAt(line: string, offset: number): string | undefined {
+export function urlAt(line: string, offset: number) {
 	for (const match of line.matchAll(/\bhttps?:\/\/[^\s<>"'`]+/gi)) {
 		if (match.index > offset) break;
 		if (offset >= match.index + match[0].length) continue;
@@ -15,12 +15,13 @@ export function urlAt(line: string, offset: number): string | undefined {
 		if (offset >= match.index + raw.length || /[\\\u202a-\u202e\u2066-\u2069]/u.test(raw)) return;
 		const url = URL.parse(raw);
 		if (url && !url.username && !url.password && (url.protocol === "https:" || url.protocol === "http:")) {
-			return url.href;
+			// The browser may add a slash or escape characters. Underline the original text.
+			return { url: url.href, start: match.index, end: match.index + raw.length };
 		}
 	}
 }
 
-function hit(event: MouseEvent) {
+function hit(event: Pick<MouseEvent, "target" | "clientX">) {
 	const span = event.target;
 	if (
 		!(span instanceof HTMLSpanElement) ||
@@ -47,25 +48,62 @@ function hit(event: MouseEvent) {
 		end = end.nextElementSibling;
 		line += end.textContent;
 	}
-	const url = urlAt(line, offset);
-	if (url) return { url, span };
+	const link = urlAt(line, offset);
+	if (link) return { ...link, span, first };
+}
+
+type Link = NonNullable<ReturnType<typeof hit>>;
+const highlightName = "terminal-plus-url";
+
+// One range can cross ANSI style spans and soft wraps. Never split the terminal's
+// own text nodes: it uses them for selection, copy and pointer coordinates.
+function underline({ first, start, end }: Link) {
+	const walker = document.createTreeWalker(first.parentElement!, NodeFilter.SHOW_TEXT);
+	walker.currentNode = first;
+	let startContainer: Node | undefined;
+	let startOffset = 0;
+	let offset = 0;
+	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+		const next = offset + node.textContent!.length;
+		if (!startContainer && start < next) {
+			startContainer = node;
+			startOffset = start - offset;
+		}
+		if (startContainer && end <= next) {
+			const range = new StaticRange({ startContainer, startOffset, endContainer: node, endOffset: end - offset });
+			CSS.highlights.set(highlightName, new Highlight(range));
+			return;
+		}
+		offset = next;
+	}
 }
 
 export function listen() {
 	const controller = new AbortController();
 	const capture = { capture: true, signal: controller.signal };
 	const apple = /Mac|iPhone|iPad/.test(navigator.platform);
-	const modified = (e: MouseEvent) =>
+	const modified = (e: MouseEvent | KeyboardEvent) =>
 		!e.shiftKey && !e.altKey && (apple ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey);
-	let hover: HTMLElement | undefined;
-	function point(span?: HTMLElement) {
-		if (hover === span) return;
-		hover?.removeAttribute("data-terminal-plus-url");
-		hover = span;
-		hover?.setAttribute("data-terminal-plus-url", "");
+	let pointer: { x: number; y: number } | undefined;
+	let hover: Link | undefined;
+	function point(link?: Link) {
+		if (hover?.span === link?.span && hover?.start === link?.start && hover?.url === link?.url) return;
+		hover?.span.removeAttribute("data-terminal-plus-url");
+		hover = link;
+		CSS.highlights?.delete(highlightName);
+		if (!link) return;
+		link.span.setAttribute("data-terminal-plus-url", "");
+		if (CSS.highlights) underline(link);
+	}
+	// A modifier may change while the mouse is stationary, after a terminal redraw.
+	function keys(e: KeyboardEvent) {
+		if (e.repeat || !pointer || !["Meta", "Control", "Alt", "Shift"].includes(e.key)) return;
+		const { x, y } = pointer;
+		point(modified(e) ? hit({ target: document.elementFromPoint(x, y), clientX: x }) : undefined);
 	}
 	let press: { id: number; x: number; y: number; url: string; dragged: boolean } | undefined;
 	function reset() {
+		pointer = undefined;
 		point();
 		press = undefined;
 	}
@@ -81,7 +119,8 @@ export function listen() {
 				consume(e);
 				return;
 			}
-			point(e.pointerType === "mouse" && !e.buttons && modified(e) ? hit(e)?.span : undefined);
+			pointer = e.pointerType === "mouse" && !e.buttons ? { x: e.clientX, y: e.clientY } : undefined;
+			point(pointer && modified(e) ? hit(e) : undefined);
 		},
 		capture,
 	);
@@ -121,7 +160,11 @@ export function listen() {
 		},
 		capture,
 	);
-	window.addEventListener("keyup", () => point(), capture);
+	window.addEventListener("keydown", keys, capture);
+	window.addEventListener("keyup", keys, capture);
+	window.addEventListener("pointerout", (e) => {
+		if (!e.relatedTarget) reset();
+	}, capture);
 	window.addEventListener("pointercancel", reset, capture);
 	window.addEventListener("blur", reset, { signal: controller.signal });
 	return () => {
